@@ -4,7 +4,7 @@ __generated_with = "0.18.4"
 app = marimo.App(width="columns")
 
 
-@app.cell(column=0)
+@app.cell(column=0, hide_code=True)
 def _(mo):
     mo.md(r"""
     # Non-linear normalisation
@@ -13,7 +13,11 @@ def _(mo):
 
     ## Exemple
 
-    Here ww study $f\left(x,y,z\right) = \left(x^2 + y^2 \right) \times z^2$. We want to study the dependency of $x$ w.r.t $y$ without being polluted by the effect of $z$.
+    Here ww study
+    1. $f\left(x,y,z\right) = \left(x^2 + y^2 \right) \times z^2$
+    2. $f\left(x,y,z\right) = \left(x^2 + y^2 \right) \times \left(2+z\right)$.
+
+    We want to study the dependency of $x$ w.r.t $y$ without being polluted by the effect of $z$.
 
     To do so we perform a parafac decompoition :
 
@@ -35,7 +39,22 @@ def _():
     import tensorly as tl
     from tensorly.decomposition import parafac
     from tensorly.cp_tensor import cp_normalize
+    import marimo as mo
 
+    function_dropdown = mo.ui.dropdown(options=["1.", "2."], label="Select the function to normalise: ", value = "1.")
+
+    function_dropdown
+    return cp_normalize, function_dropdown, mo, np, parafac, tl
+
+
+@app.cell
+def _(cp_normalize, function_dropdown, mo, np, parafac, tl):
+    # import numpy as np
+    # import matplotlib.pyplot as plt
+    # import tensorly as tl
+    # from tensorly.decomposition import parafac
+    # from tensorly.cp_tensor import cp_normalize
+    function_choice = function_dropdown.value
     nx, ny, nz = 60, 60, 40
     x = np.linspace(-2, 2, nx)
     y = np.linspace(-2, 2, ny)
@@ -47,8 +66,11 @@ def _():
     # f(x,y,z) = exp(-(x^2 + y^2)) * cos(z) + (x*y) * sin(z)
     # data = np.exp(-(X**2 + Y**2)) * np.cos(Z) + (X * Y) * np.sin(Z)
     #data = (X**2 + Y**2) * np.cos(Z)
-    # data = (X**2 + Y**2) * Z**2
-    data = (X**2 + Y**2) * (2+np.cos(z))
+    match function_choice:
+        case "1.":
+            data = (X**2 + Y**2) * Z**2
+        case "2.": 
+            data = (X**2 + Y**2) * (2+np.cos(z))
 
 
 
@@ -91,7 +113,6 @@ def _():
     # axes[2].legend()
     # plt.show()
 
-    import marimo as mo
     import plotly.graph_objects as go
     from plotly.subplots import make_subplots
 
@@ -125,13 +146,14 @@ def _():
     # Update layout for sizing and legend behavior
     fig.update_layout(
         height=400, 
-        width=1000, 
+        width=900, 
         template="plotly_white",
         showlegend=True
     )
 
-    fig.show()
-    return data_recon_debug, go, make_subplots, mo, normalised_tensor, np, nz
+    mo.ui.plotly(fig)
+
+    return data_recon_debug, go, make_subplots, normalised_tensor, nz
 
 
 @app.cell
@@ -162,7 +184,7 @@ def _(mo, nz):
         value=nz // 2, 
         label="Z-Slice Index"
     )
-    z_slider
+
     return (z_slider,)
 
 
@@ -234,7 +256,7 @@ def _(
 
 
         fig_3.update_layout(
-            height=700,
+            height=500,
             width=1200,
             scene=dict(zaxis=dict(range=[0, nz])), 
             scene2=dict(zaxis=dict(range=[0, nz])),
@@ -248,6 +270,11 @@ def _(
         z_slider,
         render_3d_slices(z_slider.value)
     ])
+    return
+
+
+@app.cell
+def _():
     return
 
 
