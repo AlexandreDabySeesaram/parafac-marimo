@@ -117,14 +117,12 @@ def _(cp_normalize, function_dropdown, mo, np, parafac, tl):
     from plotly.subplots import make_subplots
 
 
-    # Create the subplot structure: 1 row, 3 columns
     fig = make_subplots(
         rows=1, cols=3, 
         subplot_titles=("X-Axis Modes", "Y-Axis Modes", "Z-Axis Modes")
     )
 
-    # Define a helper list to map data to subplots
-    # (x_data, mode_data, column_index)
+
     plot_configs = [
         (x, modes[0], 1),
         (y, modes[1], 2),
@@ -132,18 +130,15 @@ def _(cp_normalize, function_dropdown, mo, np, parafac, tl):
     ]
 
     for x_vals, mode_vals, col in plot_configs:
-        # Plot Component 1
         fig.add_trace(
             go.Scatter(x=x_vals, y=mode_vals[:, 0], name=f'Mode 1', mode='lines'),
             row=1, col=col
         )
-        # Plot Component 2
         fig.add_trace(
             go.Scatter(x=x_vals, y=mode_vals[:, 1], name=f'Mode 2', mode='lines'),
             row=1, col=col
         )
 
-    # Update layout for sizing and legend behavior
     fig.update_layout(
         height=400, 
         width=900, 
@@ -175,8 +170,6 @@ def _(mo, nz):
     # import plotly.graph_objects as go
     # from plotly.subplots import make_subplots
 
-    # Assuming data_recon_debug and normalised_tensor are already defined
-    # nz is the depth of your data
     z_slider = mo.ui.slider(
         start=0, 
         stop=nz - 1, 
