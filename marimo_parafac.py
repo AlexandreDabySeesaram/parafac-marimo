@@ -4,7 +4,7 @@ __generated_with = "0.18.4"
 app = marimo.App(width="columns")
 
 
-@app.cell(column=0, hide_code=True)
+@app.cell(column=0)
 def _(mo):
     mo.md(r"""
     # Non-linear normalisation
@@ -15,7 +15,7 @@ def _(mo):
 
     Here ww study
     1. $f\left(x,y,z\right) = \left(x^2 + y^2 \right) \times z^2$
-    2. $f\left(x,y,z\right) = \left(x^2 + y^2 \right) \times \left(2+z\right)$.
+    2. $f\left(x,y,z\right) = \left(x^2 + y^2 \right) \times \text{cos}\left(2+z\right)$.
 
     We want to study the dependency of $x$ w.r.t $y$ without being polluted by the effect of $z$.
 
